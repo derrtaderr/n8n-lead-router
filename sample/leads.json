@@ -1,0 +1,433 @@
+[
+ {
+  "id": "L01",
+  "email": "maria@brightpath.io",
+  "first": "Maria",
+  "title": "Head of Revenue Operations",
+  "company": "Brightpath",
+  "company_domain": "brightpath.io",
+  "employees": 220,
+  "industry": "SaaS",
+  "country": "United States",
+  "request": "demo",
+  "pages": 7,
+  "message": "We want to replace our routing spreadsheet this quarter.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "qualified",
+   "owner": "alex@yourco.com"
+  }
+ },
+ {
+  "id": "L02",
+  "email": "tom@coldharbor.com",
+  "first": "Tom",
+  "title": "VP Sales",
+  "company": "Coldharbor",
+  "company_domain": "coldharbor.com",
+  "employees": 400,
+  "industry": "Fintech",
+  "country": "United States",
+  "request": "pricing",
+  "pages": 4,
+  "message": "Budget approved, we will evaluate tools this quarter.",
+  "ctx": {
+   "rr_index": 1
+  },
+  "expect": {
+   "band": "qualified",
+   "owner": "sam@yourco.com"
+  }
+ },
+ {
+  "id": "L03",
+  "email": "li@northwind.io",
+  "first": "Li",
+  "title": "Director, Sales Operations",
+  "company": "Northwind",
+  "company_domain": "northwind.io",
+  "employees": 600,
+  "industry": "SaaS",
+  "country": "United States",
+  "request": "demo",
+  "pages": 5,
+  "message": "Rollout for a team of 40.",
+  "ctx": {
+   "rr_index": 2
+  },
+  "expect": {
+   "band": "qualified",
+   "owner": "dana@yourco.com"
+  }
+ },
+ {
+  "id": "L04",
+  "email": "anna@kestrelhq.de",
+  "first": "Anna",
+  "title": "Head of Marketing Operations",
+  "company": "Kestrel",
+  "company_domain": "kestrelhq.de",
+  "employees": 300,
+  "industry": "SaaS",
+  "country": "Germany",
+  "request": "demo",
+  "pages": 6,
+  "message": "We need to migrate off our current tool asap.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "qualified",
+   "owner": "emea@yourco.com"
+  }
+ },
+ {
+  "id": "L05",
+  "email": "raj@summitcore.com",
+  "first": "Raj",
+  "title": "Chief Revenue Officer",
+  "company": "Summitcore",
+  "company_domain": "summitcore.com",
+  "employees": 1800,
+  "industry": "Software",
+  "country": "United States",
+  "request": "demo",
+  "pages": 9,
+  "message": "Evaluate for this quarter.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "qualified",
+   "owner": "enterprise@yourco.com"
+  }
+ },
+ {
+  "id": "L06",
+  "email": "eve@tidewater.co",
+  "first": "Eve",
+  "title": "RevOps Manager",
+  "company": "Tidewater",
+  "company_domain": "tidewater.co",
+  "employees": 150,
+  "industry": "SaaS",
+  "country": "United States",
+  "request": "demo",
+  "pages": 8,
+  "message": "Replace our current setup this quarter.",
+  "ctx": {
+   "existing_owner": "jo@yourco.com",
+   "duplicate": "exact",
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "qualified",
+   "owner": "jo@yourco.com"
+  }
+ },
+ {
+  "id": "L07",
+  "email": "ben@lumenly.com",
+  "first": "Ben",
+  "title": "Head of Growth",
+  "company": "Lumenly",
+  "company_domain": "lumenly.com",
+  "employees": 120,
+  "industry": "SaaS",
+  "country": "United States",
+  "request": "guide",
+  "pages": 2,
+  "message": "",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "nurture",
+   "owner": null
+  }
+ },
+ {
+  "id": "L08",
+  "email": "ivy@ferngate.com",
+  "first": "Ivy",
+  "title": "Sales Operations Lead",
+  "company": "Ferngate",
+  "company_domain": "ferngate.com",
+  "employees": 250,
+  "industry": "Healthtech",
+  "country": "United States",
+  "request": "newsletter",
+  "pages": 1,
+  "message": "",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "nurture",
+   "owner": null
+  }
+ },
+ {
+  "id": "L09",
+  "email": "scraper@datagrab.net",
+  "first": "Kim",
+  "title": "Data Analyst",
+  "company": "Datagrab",
+  "company_domain": "datagrab.net",
+  "employees": 10,
+  "industry": "Retail",
+  "country": "United States",
+  "request": "pricing",
+  "pages": 40,
+  "message": "Need this asap, budget ready.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "monitor",
+   "owner": null
+  }
+ },
+ {
+  "id": "L10",
+  "email": "joe@cornerbakery.com",
+  "first": "Joe",
+  "title": "Owner",
+  "company": "Corner Bakery",
+  "company_domain": "cornerbakery.com",
+  "employees": 6,
+  "industry": "Food",
+  "country": "United States",
+  "request": "guide",
+  "pages": 1,
+  "message": "",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "no_fit",
+   "owner": null
+  }
+ },
+ {
+  "id": "L11",
+  "email": "sara.k@gmail.com",
+  "first": "Sara",
+  "title": "",
+  "company": "",
+  "company_domain": "",
+  "employees": null,
+  "industry": "",
+  "country": "",
+  "request": "demo",
+  "pages": 9,
+  "message": "Evaluating for this quarter.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "review",
+   "owner": "lead-desk@yourco.com"
+  }
+ },
+ {
+  "id": "L12",
+  "email": "pat@student.university.edu",
+  "first": "Pat",
+  "title": "Student",
+  "company": "State University",
+  "company_domain": "university.edu",
+  "employees": 5000,
+  "industry": "Education",
+  "country": "United States",
+  "request": "guide",
+  "pages": 3,
+  "message": "For a class project.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "no_fit",
+   "owner": null
+  }
+ },
+ {
+  "id": "L13",
+  "email": "rec@talentfirm.com",
+  "first": "Chris",
+  "title": "Technical Recruiter",
+  "company": "Talentfirm",
+  "company_domain": "talentfirm.com",
+  "employees": 80,
+  "industry": "Staffing",
+  "country": "United States",
+  "request": "job",
+  "pages": 2,
+  "message": "Are you hiring RevOps?",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "no_fit",
+   "owner": null
+  }
+ },
+ {
+  "id": "L14",
+  "email": "vendor@adtoolz.com",
+  "first": "Lee",
+  "title": "Partnerships Manager",
+  "company": "Adtoolz",
+  "company_domain": "adtoolz.com",
+  "employees": 60,
+  "industry": "Software",
+  "country": "United States",
+  "request": "partnership",
+  "pages": 1,
+  "message": "Let's partner.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "no_fit",
+   "owner": null
+  }
+ },
+ {
+  "id": "L15",
+  "email": "omar@quillstack.com",
+  "first": "Omar",
+  "title": "VP Marketing",
+  "company": "Harbor Labs",
+  "company_domain": "harborlabs.ai",
+  "employees": 300,
+  "industry": "SaaS",
+  "country": "United States",
+  "request": "demo",
+  "pages": 6,
+  "message": "Rollout this quarter.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "review",
+   "owner": "lead-desk@yourco.com"
+  }
+ },
+ {
+  "id": "L16",
+  "email": "nina@oakline.com",
+  "first": "Nina",
+  "title": "Marketing Operations Manager",
+  "company": "Oakline",
+  "company_domain": "oakline.com",
+  "employees": 180,
+  "industry": "SaaS",
+  "country": "United States",
+  "request": "demo",
+  "pages": 5,
+  "message": "Evaluating this quarter.",
+  "ctx": {
+   "duplicate": "unclear",
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "review",
+   "owner": "lead-desk@yourco.com"
+  }
+ },
+ {
+  "id": "L17",
+  "email": "gus@pinecrest.com",
+  "first": "Gus",
+  "title": "Head of Sales",
+  "company": "Pinecrest",
+  "company_domain": "pinecrest.com",
+  "employees": 90,
+  "industry": "Marketplace",
+  "country": "United States",
+  "request": "contact",
+  "pages": 3,
+  "message": "We have budget.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "review",
+   "owner": "lead-desk@yourco.com"
+  }
+ },
+ {
+  "id": "L18",
+  "email": "zoe@meridianapp.com",
+  "first": "Zoe",
+  "title": "Sales Ops Manager",
+  "company": "Meridian",
+  "company_domain": "meridianapp.com",
+  "employees": 210,
+  "industry": "SaaS",
+  "country": "United States",
+  "request": "demo",
+  "pages": 7,
+  "message": "Replace our router this quarter.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "inactive": [
+   "alex@yourco.com"
+  ],
+  "expect": {
+   "band": "qualified",
+   "owner": "sam@yourco.com"
+  }
+ },
+ {
+  "id": "L19",
+  "email": "kai@driftwood.io",
+  "first": "Kai",
+  "title": "VP Sales",
+  "company": "Driftwood",
+  "company_domain": "driftwood.io",
+  "employees": 140,
+  "industry": "SaaS",
+  "country": "United States",
+  "request": "demo",
+  "pages": 6,
+  "message": "Budget for a rollout.",
+  "ctx": {
+   "rr_index": 0
+  },
+  "inactive": [
+   "alex@yourco.com",
+   "sam@yourco.com",
+   "jo@yourco.com"
+  ],
+  "expect": {
+   "band": "qualified",
+   "owner": "lead-desk@yourco.com"
+  }
+ },
+ {
+  "id": "L20",
+  "email": "max@ridgeway.com",
+  "first": "Max",
+  "title": "Revenue Operations Analyst",
+  "company": "Ridgeway",
+  "company_domain": "ridgeway.com",
+  "employees": 75,
+  "industry": "Software",
+  "country": "United States",
+  "request": "trial",
+  "pages": 2,
+  "message": "",
+  "ctx": {
+   "rr_index": 0
+  },
+  "expect": {
+   "band": "nurture",
+   "owner": null
+  }
+ }
+]

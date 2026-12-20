@@ -1,0 +1,191 @@
+{
+  "name": "Inbound lead router",
+  "nodes": [
+    {
+      "name": "Form webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4f1d2c6e-8a3b-4e5f-9c7d-2b1a0e9f6d35",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "name": "Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Maps your form's field names to the router's. Change the right-hand names to match your form.\nconst b = $json.body || $json;\nconst pick = (...keys) => { for (const k of keys) if (b[k] !== undefined && b[k] !== '') return b[k]; return ''; };\nconst email = String(pick('email', 'work_email', 'Email')).trim().toLowerCase();\nconst employees = Number(pick('employees', 'company_size', 'numberofemployees'));\nreturn { json: {\n  email,\n  first: pick('first', 'firstname', 'first_name'),\n  last: pick('last', 'lastname', 'last_name'),\n  title: pick('title', 'jobtitle', 'job_title'),\n  company: pick('company', 'company_name'),\n  company_domain: String(pick('company_domain', 'website', 'domain')).replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0].toLowerCase(),\n  employees: Number.isFinite(employees) && employees > 0 ? employees : null,\n  industry: pick('industry'),\n  country: pick('country'),\n  request: String(pick('request', 'form_type', 'interest')).toLowerCase(),\n  pages: Number(pick('pages', 'page_views')) || 0,\n  message: pick('message', 'comments', 'notes'),\n} };"
+      }
+    },
+    {
+      "name": "HubSpot: find contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [{ filters: [{ propertyName: 'email', operator: 'EQ', value: $json.email || 'none@invalid' }] }], properties: ['email', 'hubspot_owner_id'], limit: 5 }) }}"
+      }
+    },
+    {
+      "name": "Route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// CONFIG: edit your rules here (titles, size, thresholds, owners, HubSpot owner IDs, Slack URL).\nconst CONFIG = {\n  \"buyer_titles\": [\n    \"revops\",\n    \"revenue operations\",\n    \"sales ops\",\n    \"sales operations\",\n    \"marketing ops\",\n    \"marketing operations\",\n    \"head of growth\",\n    \"vp sales\",\n    \"vp marketing\",\n    \"cro\",\n    \"chief revenue\",\n    \"head of sales\",\n    \"head of marketing\",\n    \"gtm\"\n  ],\n  \"exclude_titles\": [\n    \"student\",\n    \"intern\",\n    \"recruiter\",\n    \"talent\",\n    \"account executive at\",\n    \"sales rep at\"\n  ],\n  \"size_band\": {\n    \"min\": 50,\n    \"max\": 2000\n  },\n  \"industries\": [\n    \"software\",\n    \"saas\",\n    \"fintech\",\n    \"healthtech\",\n    \"marketplace\"\n  ],\n  \"free_domains\": [\n    \"gmail.com\",\n    \"yahoo.com\",\n    \"hotmail.com\",\n    \"outlook.com\",\n    \"icloud.com\",\n    \"proton.me\",\n    \"aol.com\"\n  ],\n  \"request_points\": {\n    \"demo\": 15,\n    \"pricing\": 12,\n    \"contact\": 10,\n    \"trial\": 10,\n    \"guide\": 4,\n    \"newsletter\": 2,\n    \"job\": 0,\n    \"partnership\": 0\n  },\n  \"depth_points\": [\n    [\n      1,\n      2\n    ],\n    [\n      3,\n      6\n    ],\n    [\n      6,\n      10\n    ],\n    [\n      10,\n      15\n    ]\n  ],\n  \"stated_keywords\": [\n    \"this quarter\",\n    \"budget\",\n    \"replace\",\n    \"migrate\",\n    \"evaluate\",\n    \"rollout\",\n    \"team of\",\n    \"asap\",\n    \"urgent\"\n  ],\n  \"no_fit_requests\": [\n    \"job\",\n    \"partnership\"\n  ],\n  \"thresholds\": {\n    \"fit_qualified\": 30,\n    \"intent_qualified\": 25,\n    \"fit_low\": 15,\n    \"intent_monitor\": 25\n  },\n  \"edge_margin\": 5,\n  \"named_accounts\": {\n    \"northwind.io\": \"dana@yourco.com\"\n  },\n  \"territories\": [\n    {\n      \"field\": \"country\",\n      \"values\": [\n        \"United Kingdom\",\n        \"Germany\",\n        \"France\",\n        \"Netherlands\"\n      ],\n      \"owner\": \"emea@yourco.com\"\n    },\n    {\n      \"field\": \"employees_over\",\n      \"values\": [\n        1000\n      ],\n      \"owner\": \"enterprise@yourco.com\"\n    }\n  ],\n  \"round_robin\": [\n    \"alex@yourco.com\",\n    \"sam@yourco.com\",\n    \"jo@yourco.com\"\n  ],\n  \"fallback\": \"lead-desk@yourco.com\",\n  \"inactive\": [],\n  \"owner_ids\": {\n    \"dana@yourco.com\": \"\",\n    \"emea@yourco.com\": \"\",\n    \"enterprise@yourco.com\": \"\",\n    \"alex@yourco.com\": \"\",\n    \"sam@yourco.com\": \"\",\n    \"jo@yourco.com\": \"\",\n    \"lead-desk@yourco.com\": \"\"\n  },\n  \"slack_webhook_url\": \"PASTE_YOUR_SLACK_INCOMING_WEBHOOK_URL\",\n  \"alert_bands\": [\n    \"qualified\",\n    \"review\"\n  ]\n};\n\n// Routes one inbound lead: scores fit and intent apart, picks a band, assigns an owner, and says why.\n// Rules: fit and intent are never added; unknown is null, never zero; first match wins for bands and owners.\n\nconst lower = (s) => String(s || \"\").toLowerCase().trim();\nconst domainOf = (email) => lower(email).split(\"@\")[1] || \"\";\nconst esc = (w) => w.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n// Whole words only, so \"intern\" never matches \"International\" and \"cro\" never matches \"Microbiologist\".\nconst has = (s, list) => list.some((w) => new RegExp(`\\\\b${esc(lower(w))}\\\\b`).test(lower(s)));\n\nfunction scoreFit(lead, c) {\n  const title = lower(lead.title);\n  const role = title ? (has(title, c.buyer_titles) ? 20 : 0) : null;\n\n  const emp = Number.isFinite(lead.employees) ? lead.employees : null;\n  const ind = lower(lead.industry);\n  let company = null;\n  if (emp !== null || ind) {\n    company = 0;\n    if (emp !== null && emp >= c.size_band.min && emp <= c.size_band.max) company += 10;\n    if (ind && has(ind, c.industries)) company += 10;\n  }\n\n  const dom = domainOf(lead.email);\n  const identity = dom && !c.free_domains.includes(dom) ? 10 : null;\n\n  const parts = [role, company, identity];\n  return { role, company, identity, nulls: parts.filter((p) => p === null).length, total: parts.reduce((a, p) => a + (p || 0), 0) };\n}\n\nfunction scoreIntent(lead, c) {\n  const request = c.request_points[lower(lead.request)] ?? 0;\n  const pages = Number(lead.pages) || 0;\n  let depth = 0;\n  for (const [min, pts] of c.depth_points) if (pages >= min) depth = pts;\n  const hits = c.stated_keywords.filter((k) => lower(lead.message).includes(lower(k))).length;\n  const stated = hits >= 2 ? 20 : hits === 1 ? 10 : 0;\n  return { request, depth, stated, total: request + depth + stated };\n}\n\nfunction band(lead, fit, intent, c, ctx, reasons) {\n  const t = c.thresholds;\n  if (has(lead.title, c.exclude_titles) || c.no_fit_requests.includes(lower(lead.request))) {\n    reasons.push(\"student, recruiter or vendor: send what they asked for, no sales\");\n    return \"no_fit\";\n  }\n  const dom = domainOf(lead.email), cdom = lower(lead.company_domain);\n  if (!dom) { reasons.push(\"no email: cannot write to HubSpot, a person should follow up\"); return \"review\"; }\n  const highIntent = intent.total >= t.intent_monitor;\n  if (fit.nulls >= 2 && highIntent) reasons.push(`identity not verified (${fit.nulls} fit signals unknown)`);\n  if (dom && cdom && !c.free_domains.includes(dom) && dom !== cdom) reasons.push(`conflicting company: email ${dom}, company ${cdom}`);\n  if (ctx.duplicate === \"unclear\") reasons.push(\"unclear duplicate in the CRM\");\n  const edges = [[\"fit\", fit.total, t.fit_qualified], [\"fit\", fit.total, t.fit_low], [\"intent\", intent.total, t.intent_qualified], [\"intent\", intent.total, t.intent_monitor]];\n  for (const [name, v, e] of edges) if (Math.abs(v - e) < c.edge_margin) { reasons.push(`${name} ${v} is within ${c.edge_margin} of the ${e} line`); break; }\n  if (reasons.length) return \"review\";\n  if (fit.nulls >= 2) { reasons.push(`not enough known to judge (${fit.nulls} fit signals unknown) and low intent (${intent.total})`); return \"nurture\"; }\n\n  if (fit.total >= t.fit_qualified && intent.total >= t.intent_qualified) { reasons.push(`fit ${fit.total}, intent ${intent.total}`); return \"qualified\"; }\n  if (fit.total >= t.fit_low && intent.total < t.intent_qualified) { reasons.push(`fits (${fit.total}) but low intent (${intent.total})`); return \"nurture\"; }\n  if (fit.total < t.fit_low && fit.nulls > 0) {\n    if (highIntent) { reasons.push(`fit unclear (${fit.nulls} signal unknown) with high intent (${intent.total})`); return \"review\"; }\n    reasons.push(`fit unclear (${fit.nulls} signal unknown), low intent (${intent.total})`); return \"nurture\";\n  }\n  if (fit.total < t.fit_low && intent.total >= t.intent_monitor) { reasons.push(`high intent (${intent.total}) but known low fit (${fit.total})`); return \"monitor\"; }\n  if (fit.total < t.fit_low) { reasons.push(`known low fit (${fit.total})`); return \"no_fit\"; }\n  reasons.push(`fit ${fit.total} with intent ${intent.total} matched no band`);\n  return \"review\";\n}\n\nfunction assign(lead, c, ctx, reasons) {\n  const active = (o) => o && !c.inactive.includes(o);\n  if (active(ctx.existing_owner)) { reasons.push(\"existing owner in the CRM\"); return { owner: ctx.existing_owner }; }\n  const dom = lower(lead.company_domain) || domainOf(lead.email);\n  if (active(c.named_accounts[dom])) { reasons.push(\"named account\"); return { owner: c.named_accounts[dom] }; }\n  for (const tr of c.territories) {\n    const hit = tr.field === \"employees_over\" ? Number(lead.employees) > tr.values[0] : tr.values.includes(lead[tr.field]);\n    if (hit && active(tr.owner)) { reasons.push(`territory: ${tr.field}`); return { owner: tr.owner }; }\n  }\n  const rr = c.round_robin, start = Number(ctx.rr_index) || 0;\n  for (let i = 0; i < rr.length; i++) {\n    const k = (start + i) % rr.length;\n    if (active(rr[k])) { reasons.push(\"round robin\"); return { owner: rr[k], rr_next: (k + 1) % rr.length }; }\n  }\n  reasons.push(\"no rule matched an active owner: fallback\");\n  return { owner: c.fallback };\n}\n\nfunction route(lead = {}, config, ctx = {}) {\n  const c = { inactive: [], named_accounts: {}, territories: [], round_robin: [], no_fit_requests: [], ...config };\n  const fit = scoreFit(lead, c), intent = scoreIntent(lead, c), reasons = [];\n  const b = band(lead, fit, intent, c, ctx, reasons);\n  let owner = null, rr_next = Number(ctx.rr_index) || 0;\n  if (b === \"qualified\") ({ owner, rr_next = rr_next } = assign(lead, c, ctx, reasons));\n  if (b === \"review\") owner = ctx.existing_owner && !c.inactive.includes(ctx.existing_owner) ? ctx.existing_owner : c.fallback;\n  return { fit, intent, band: b, owner, reasons, rr_next };\n}\n\nconst lead = $('Normalize').item.json;\nconst found = ($json.results || []);\nconst store = $getWorkflowStaticData('global');\nconst reverse = Object.fromEntries(Object.entries(CONFIG.owner_ids || {}).filter(([, id]) => id).map(([e, id]) => [id, e]));\nconst match = found.find((r) => (r.properties.email || '').toLowerCase() === (lead.email || '').toLowerCase()) || found[0];\nconst ownerId = match && match.properties.hubspot_owner_id;\nconst ctx = { ...(lead.ctx || {}), rr_index: store.rr || 0 };\nif (ownerId) ctx.existing_owner = reverse[ownerId] || `hubspot:${ownerId}`;\nconst r = route(lead, CONFIG, ctx);\nstore.rr = r.rr_next;\nconst owner_id = r.owner && r.owner.startsWith('hubspot:') ? r.owner.slice(8) : (CONFIG.owner_ids || {})[r.owner] || null;\nreturn { json: { ...lead, ...r, owner_id, contact_id: match ? match.id : null, slack_webhook_url: CONFIG.slack_webhook_url, alert_bands: CONFIG.alert_bands } };"
+      }
+    },
+    {
+      "name": "HubSpot: upsert contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ inputs: [{ idProperty: 'email', id: $json.email, properties: Object.fromEntries(Object.entries({ email: $json.email, firstname: $json.first, lastname: $json.last, jobtitle: $json.title, company: $json.company, lead_route: $json.band, lead_route_reasons: $json.reasons.join('; '), hubspot_owner_id: $json.owner_id }).filter(([, v]) => v !== null && v !== '')) }] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Build alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Only routes in alert_bands ping an owner; everything else stops here.\n// Reads the routed leads from the Route node, because the HubSpot step replaces each item with HubSpot's reply.\nconst out = [];\nfor (const { json: l } of $('Route').all()) {\n  if (!l.owner || !(l.alert_bands || ['qualified', 'review']).includes(l.band)) continue;\n  const who = [l.first, l.last].filter(Boolean).join(' ') || l.email;\n  const text = `New ${l.band} lead for ${l.owner}: ${who}${l.title ? ', ' + l.title : ''}${l.company ? ' at ' + l.company : ''} (${l.email}). Why: ${l.reasons.join('; ')}`;\n  out.push({ json: { text, url: l.slack_webhook_url } });\n}\nreturn out;"
+      }
+    },
+    {
+      "name": "Slack: alert owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Form webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "HubSpot: find contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot: find contact": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "HubSpot: upsert contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot: upsert contact": {
+      "main": [
+        [
+          {
+            "node": "Build alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build alert": {
+      "main": [
+        [
+          {
+            "node": "Slack: alert owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
